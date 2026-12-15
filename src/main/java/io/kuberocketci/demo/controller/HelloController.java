@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * REST controller for demo greetings.
- * Follows Spring Boot 3.x best practices with @RequestMapping at class level.
+ * Follows Spring Boot best practices with @RequestMapping at class level.
  */
 @RestController
 @RequestMapping("/api")

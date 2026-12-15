@@ -1,88 +1,47 @@
-# Java Maven Spring Boot Demo
+# tmpl-java-maven-java17
 
-A production-ready Spring Boot application demonstrating best practices for containerized Java applications with comprehensive test coverage.
+KubeRocketCI template for a Spring Boot web application built with Maven on Java 17.
 
-## Technology Stack
+It is a minimal REST service with one endpoint, tests, JaCoCo coverage and Checkstyle.
 
-- Java 17 - LTS version with modern language features
-- Spring Boot 3.5.6 - Latest Spring Boot framework
-- Maven 3 - Dependency management and build automation
-- JUnit 5 - Modern testing framework
-- JaCoCo 0.8.12 - Code coverage analysis with 80% minimum threshold
-- Docker - Alpine-based containerization with optimized JRE image
+## Stack
 
-## Architecture Approach
+| Component     | Version                                                   |
+| ------------- | --------------------------------------------------------- |
+| Java          | 17                                                        |
+| Spring Boot   | 4.0.6                                                     |
+| Build tool    | Maven, wrapper included (`./mvnw`)                        |
+| Coverage      | JaCoCo 0.8.14, 50% line coverage minimum per package      |
+| Code style    | Checkstyle with `google_checks.xml`, runs in `validate`   |
+| Runtime image | `eclipse-temurin:17-jre-alpine`, runs as `nobody:nogroup` |
 
-### Containerization
-
-- Multi-stage Docker build with Eclipse Temurin JRE 17
-- Security hardened - runs as non-root user (`nobody:nogroup`)
-- Optimized startup - uses `exec` for proper signal handling (PID 1)
-- Runtime configuration - JVM options via `$JAVA_OPTS` environment variable
-
-### Testing Strategy
-
-- Unit tests with `@WebMvcTest` for controller layer
-- Integration tests with `@SpringBootTest` for application context
-- Coverage enforcement - JaCoCo checks minimum 80% code coverage
-- Excludes - Application main class excluded from coverage metrics
-
-### Code Quality
-
-- Automated test execution during Maven build lifecycle
-- Coverage reports - HTML, XML, and CSV formats
-- CI/CD ready - Fail-fast on coverage violations
-
-## Quick Start
-
-### Build and Run
+## Build, test and run
 
 ```bash
-# Build the application
+./mvnw clean verify       # checkstyle, tests, JaCoCo report in target/site/jacoco
+./mvnw spring-boot:run    # start on http://localhost:8080
+curl localhost:8080/api/hello
+```
+
+## Docker
+
+The Dockerfile copies the jar built by Maven, so build first. JVM options come from `JAVA_OPTS`.
+
+```bash
 ./mvnw clean package
-
-# Run tests with coverage
-./mvnw clean test
-
-# Run with coverage check
-./mvnw verify
-
-# Run the application
-java -jar target/java-maven-springboot-0.0.1-SNAPSHOT.jar
+docker build -t tmpl-java-maven-java17 .
+docker run --rm -p 8080:8080 -e JAVA_OPTS="-Xmx512m -Xms256m" tmpl-java-maven-java17
 ```
 
-### Docker
+## Layout
 
-```bash
-# Build image
-docker build -t java-maven-springboot:latest .
-
-# Run container
-docker run -p 8080:8080 \
-  -e JAVA_OPTS="-Xmx512m -Xms256m" \
-  java-maven-springboot:latest
 ```
-
-### API Endpoints
-
-- `GET /api/hello` - Returns greeting message
-
-## Test Coverage
-
-View coverage reports after running tests:
-
-```bash
-open target/site/jacoco/index.html
+pom.xml
+Dockerfile
+src/main/java/io/kuberocketci/demo/   application and controller
+src/test/java/io/kuberocketci/demo/   tests
 ```
-
-Current coverage: 100% of application code
-
-## Learn More
-
-This demo is part of the [KubeRocketCI](https://docs.kuberocketci.io) platform, which provides a complete CI/CD solution for Kubernetes-native applications.
-
-For comprehensive guides on building cloud-native applications with KubeRocketCI, visit the [official documentation](https://docs.kuberocketci.io).
 
 ## License
 
-Apache License 2.0
+Apache License 2.0, see [LICENSE](LICENSE).
